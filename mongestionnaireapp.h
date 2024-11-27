@@ -2,17 +2,17 @@
 #define MONGESTIONNAIREAPP_H
 
 #include <QMainWindow>
-#include <QVector>
 #include <QListWidget>
 #include <QPushButton>
 #include <QLineEdit>
-#include <QMessageBox>
-#include <QInputDialog>
+#include <QTabWidget>
+#include <QSettings>
+#include <QVector>
 #include "task.h"
 #include "user.h"
+#include "gestiondonnees.h"
 
-class MonGESTIONNAIREapp : public QMainWindow
-{
+class MonGESTIONNAIREapp : public QMainWindow {
     Q_OBJECT
 
 public:
@@ -20,45 +20,58 @@ public:
     ~MonGESTIONNAIREapp();
 
 private slots:
+    void seConnecter(); // Méthode pour gérer la connexion d'un utilisateur
+    void sInscrire(); // Méthode pour gérer l'inscription d'un nouvel utilisateur
+    void seDeconnecter(); // Méthode pour gérer la déconnexion de l'utilisateur
+    void ouvrirFenetreMonCompte(); // Méthode pour ouvrir la fenêtre de gestion des paramètres utilisateur
+
     void ajouterTacheBouton(); // Slot pour ajouter une tâche
     void modifierTacheBouton(); // Slot pour modifier une tâche
     void supprimerTacheBouton(); // Slot pour supprimer une tâche
     void rechercherTacheBouton(); // Slot pour rechercher une tâche
-    void connecterUtilisateurBouton(); // Slot pour connecter un utilisateur
-    void deconnecterUtilisateurBouton(); // Slot pour déconnecter un utilisateur
+
     void ajouterUtilisateurBouton(); // Slot pour ajouter un utilisateur
     void modifierUtilisateurBouton(); // Slot pour modifier un utilisateur
     void supprimerUtilisateurBouton(); // Slot pour supprimer un utilisateur
 
-private:
-    QListWidget* listeTachesWidget; // Widget de liste pour afficher les tâches
-    QListWidget* listeUtilisateursWidget; // Widget de liste pour afficher les utilisateurs
-    QPushButton* boutonAjouterTache; // Bouton pour ajouter une tâche
-    QPushButton* boutonModifierTache; // Bouton pour modifier une tâche
-    QPushButton* boutonSupprimerTache; // Bouton pour supprimer une tâche
-    QPushButton* boutonRechercherTache; // Bouton pour rechercher une tâche
-    QPushButton* boutonConnecterUtilisateur; // Bouton pour connecter un utilisateur
-    QPushButton* boutonDeconnecterUtilisateur; // Bouton pour déconnecter un utilisateur
-    QPushButton* boutonAjouterUtilisateur; // Bouton pour ajouter un utilisateur
-    QPushButton* boutonModifierUtilisateur; // Bouton pour modifier un utilisateur
-    QPushButton* boutonSupprimerUtilisateur; // Bouton pour supprimer un utilisateur
-    QLineEdit* entreeTitreTache; // Champ d'entrée pour le titre de la tâche
-    QLineEdit* entreeDescriptionTache; // Champ d'entrée pour la description de la tâche
-    QLineEdit* entreeEmailUtilisateur; // Champ d'entrée pour l'email de l'utilisateur
-    QLineEdit* entreeMotDePasseUtilisateur; // Champ d'entrée pour le mot de passe de l'utilisateur
+    void actualiserListeTaches(); // Méthode pour actualiser la liste des tâches
+    void actualiserListeUtilisateurs(); // Méthode pour actualiser la liste des utilisateurs
 
-    // Ajout des champs pour nom et prénom
-    QLineEdit* entreeNomUtilisateur;
-    QLineEdit* entreePrenomUtilisateur;
+private:
+    void setupUI(); // Méthode pour configurer l'interface utilisateur
+    void ajouterOngletsApresConnexion(); // Méthode pour ajouter les onglets après connexion réussie ou reconnexion
+    void ajusterTailleBouton(QPushButton *bouton); // Méthode pour ajuster la taille des boutons
+
+    void afficherMessage(QString message); // Méthode pour afficher un message à l'utilisateur
+    void afficherErreur(QString message); // Méthode pour afficher un message d'erreur
+
+    // Widgets de l'interface utilisateur
+    QListWidget *listeTachesWidget;
+    QListWidget *listeUtilisateursWidget;
+    QPushButton *boutonAjouterTache;
+    QPushButton *boutonModifierTache;
+    QPushButton *boutonSupprimerTache;
+    QPushButton *boutonRechercherTache;
+    QPushButton *boutonAjouterUtilisateur;
+    QPushButton *boutonModifierUtilisateur;
+    QPushButton *boutonSupprimerUtilisateur;
+    QPushButton *boutonMonCompte; // Nouveau bouton pour accéder aux paramètres utilisateur
+    QPushButton *boutonDeconnexion; // Nouveau bouton pour se déconnecter
+    QLineEdit *entreeTitreTache;
+    QLineEdit *entreeDescriptionTache;
+    QLineEdit *entreeEmailUtilisateur;
+    QLineEdit *entreeMotDePasseUtilisateur;
+    QLineEdit *entreeDateDebutTache; // Champ pour la date de début
+    QLineEdit *entreeDateFinTache; // Champ pour la date de fin
+
+    QTabWidget *tabWidget;
+    QWidget *tabTaches;
+    QWidget *tabUtilisateurs;
+    QWidget *tabConnexion;
 
     QVector<Task> listeTaches; // Liste des tâches
     QVector<User> listeUtilisateurs; // Liste des utilisateurs
-    User utilisateurConnecte; // Utilisateur connecté
-    void setupUI(); // Méthode pour configurer l'interface utilisateur
-    void actualiserListeTaches(); // Méthode pour actualiser la liste des tâches
-    void actualiserListeUtilisateurs(); // Méthode pour actualiser la liste des utilisateurs
-    void afficherMessage(QString message);
-    void afficherErreur(QString message);
+    GestionDonnees gestionDonnees; // Instance pour gérer les données
 };
 
 #endif // MONGESTIONNAIREAPP_H

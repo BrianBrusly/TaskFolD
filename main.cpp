@@ -5,14 +5,14 @@
 #include <QLocale>
 #include <QTranslator>
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     MonGESTIONNAIREapp fenetre;
-    fenetre.setWindowTitle("MonGESTIONNAIREapp");
+    fenetre.setWindowTitle("TAskFolD");
     fenetre.resize(800, 600);
     fenetre.show();
-     ThreadGestionnaire thread;
+
+    ThreadGestionnaire thread;
     thread.start(); // Démarrage du thread
 
     QTranslator translator;
@@ -24,7 +24,6 @@ int main(int argc, char *argv[])
             break;
         }
     }
-    MonGESTIONNAIREapp w;
-    w.show();
+
     return app.exec();
 }

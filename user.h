@@ -56,6 +56,10 @@ public:
     bool ajouterDroit(int id, QString role); // Ajouter un droit à un utilisateur
     bool supprimerDroit(int id); // Supprimer un droit d'un utilisateur
 
+    // Mots de passe : seule une empreinte salée est conservée
+    static QString hacherMotDePasse(const QString& motDePasse);
+    static bool verifierMotDePasse(const QString& motDePasse, const QString& empreinte);
+
     // Méthode statique pour valider une adresse email
     static bool validerAdresseEmail(const QString& email);
 

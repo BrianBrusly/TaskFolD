@@ -20,7 +20,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets LinguistTools)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets LinguistTools)
-find_package(Qt6 COMPONENTS Sql REQUIRED)
+find_package(Qt6 COMPONENTS Sql Network REQUIRED)
 
 
 
@@ -68,7 +68,7 @@ else()
 endif()
 
 target_link_libraries(TAskFolD PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
-target_link_libraries(TAskFolD PRIVATE Qt6::Sql)
+target_link_libraries(TAskFolD PRIVATE Qt6::Sql Qt6::Network)
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an
@@ -94,3 +94,10 @@ install(TARGETS TAskFolD
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(TAskFolD)
 endif()
+
+# Essais sans interface : base SQLite, mots de passe, ordonnanceur
+enable_testing()
+add_executable(essais tests/essais.cpp task.cpp user.cpp gestiondonnees.cpp scheduler.cpp gestionException.cpp)
+target_include_directories(essais PRIVATE ${CMAKE_SOURCE_DIR})
+target_link_libraries(essais PRIVATE Qt6::Core Qt6::Sql Qt6::Network)
+add_test(NAME essais COMMAND essais)

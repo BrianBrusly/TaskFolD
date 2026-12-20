@@ -25,5 +25,8 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    return app.exec();
+    const int code = app.exec();
+    thread.requestInterruption(); // Arrêt propre du thread de fond
+    thread.wait();
+    return code;
 }

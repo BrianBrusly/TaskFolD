@@ -28,10 +28,11 @@ Le mécanisme a d'abord été écrit en C avec les threads POSIX (`prototype-c/`
 
 ## Compilation
 
-Application (Qt 6 et CMake ; sous Debian : `qt6-base-dev`, `qt6-tools-dev`, `libqt6sql6-sqlite`) :
+Application et essais (Qt 6 et CMake ; sous Debian ou Ubuntu : `qt6-base-dev`, `qt6-tools-dev`, `libqt6sql6-sqlite`) :
 
 ```bash
 cmake -B build && cmake --build build
+ctest --test-dir build      # essais : tâches en base, mots de passe, ordonnanceur
 ./build/TAskFolD
 ```
 
@@ -41,8 +42,12 @@ Prototype en C :
 cd prototype-c && make && ./main
 ```
 
+## Sécurité
+
+Seule une empreinte salée de chaque mot de passe est conservée (PBKDF2-SHA256, 100 000 itérations), jamais le mot de passe lui-même. Les requêtes SQL sont paramétrées.
+
 ## Limites
 
-- Les tables SQLite ne sont pas créées au premier lancement : l'enregistrement des tâches demande donc une base déjà préparée.
-- L'ordonnanceur n'est pas encore relié à l'interface.
-- Les mots de passe ne sont pas hachés : à n'utiliser qu'avec des comptes d'essai.
+- Les comptes créés à l'inscription ne sont gardés que pendant la session ; seules les tâches et les comptes ajoutés depuis l'onglet Utilisateurs sont enregistrés en base.
+- Aucun compte administrateur n'est créé au départ : l'onglet Utilisateurs reste donc caché.
+- L'ordonnanceur est essayé seul, mais n'est pas encore relié à l'interface.

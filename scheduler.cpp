@@ -16,8 +16,7 @@ void Scheduler::demarrer() {
     for (int i = 0; i < tasks.size(); ++i) {
         taskSemaphore.acquire(); // Acquérir le sémaphore
 
-        int* taskIndex = new int(i);
-        threads[i] = QThread::create([=] { executerTache(*taskIndex); });
+        threads[i] = QThread::create([this, i] { executerTache(i); });
         threads[i]->start(); // Démarrer le thread
     }
 
@@ -31,6 +30,7 @@ void Scheduler::executerTache(int taskIndex) {
     QMutexLocker locker(&taskMutex); // Verrouiller le mutex
 
     if (tasks[taskIndex].getStatut() == Task::Terminee) {
+        taskSemaphore.release(); // Rendre la place avant de sortir
         return; // Si la tâche est déjà terminée, sortir
     }
 

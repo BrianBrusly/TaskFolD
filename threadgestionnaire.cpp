@@ -8,7 +8,7 @@ ThreadGestionnaire::ThreadGestionnaire(QObject *parent)
 ThreadGestionnaire::~ThreadGestionnaire() {}
 
 void ThreadGestionnaire::run() {
-    while (true) {
+    while (!isInterruptionRequested()) {
         QMutexLocker locker(&mutex); // Verrouillage du mutex pour la section critique
 
         semaphore.acquire(); // Acquisition du sémaphore pour accéder à la ressource partagée

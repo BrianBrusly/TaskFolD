@@ -10,6 +10,21 @@ GestionDonnees::GestionDonnees() {
     if (!db.open()) {
         throw DataException("Erreur de connexion à la base de données: " + db.lastError().text().toStdString());
     }
+
+    // Création des tables au premier lancement
+    QSqlQuery query;
+    if (!query.exec("CREATE TABLE IF NOT EXISTS utilisateurs (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    "nom TEXT NOT NULL, prenom TEXT NOT NULL, email TEXT NOT NULL UNIQUE, mot_de_passe TEXT NOT NULL)")
+        || !query.exec("CREATE TABLE IF NOT EXISTS taches (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                       "titre TEXT NOT NULL, description TEXT, date_debut TEXT, date_fin TEXT, "
+                       "statut INTEGER NOT NULL, priorite INTEGER NOT NULL)")) {
+        throw DataException("Erreur lors de la création des tables: " + query.lastError().text().toStdString());
+    }
+}
+
+// Un identifiant négatif laisse SQLite attribuer le suivant
+static QVariant identifiant(int id) {
+    return id < 0 ? QVariant() : QVariant(id);
 }
 
 GestionDonnees::~GestionDonnees() {
@@ -21,11 +36,11 @@ GestionDonnees::~GestionDonnees() {
 bool GestionDonnees::ajouterUtilisateur(int id, QString nom, QString prenom, QString email, QString motDePasse) {
     QSqlQuery query;
     query.prepare("INSERT INTO utilisateurs (id, nom, prenom, email, mot_de_passe) VALUES (:id, :nom, :prenom, :email, :mot_de_passe)");
-    query.bindValue(":id", id);
+    query.bindValue(":id", identifiant(id));
     query.bindValue(":nom", nom);
     query.bindValue(":prenom", prenom);
     query.bindValue(":email", email);
-    query.bindValue(":mot_de_passe", motDePasse);
+    query.bindValue(":mot_de_passe", User::hacherMotDePasse(motDePasse));
 
     if (!query.exec()) {
         throw DataException("Erreur lors de l'ajout de l'utilisateur: " + query.lastError().text().toStdString());
@@ -40,7 +55,7 @@ bool GestionDonnees::modifierUtilisateur(int id, QString nom, QString prenom, QS
     query.bindValue(":nom", nom);
     query.bindValue(":prenom", prenom);
     query.bindValue(":email", email);
-    query.bindValue(":mot_de_passe", motDePasse);
+    query.bindValue(":mot_de_passe", User::hacherMotDePasse(motDePasse));
 
     if (!query.exec()) {
         throw DataException("Erreur lors de la modification de l'utilisateur: " + query.lastError().text().toStdString());
@@ -104,7 +119,7 @@ User GestionDonnees::rechercherUtilisateur(int id) {
 bool GestionDonnees::ajouterTache(int id, QString titre, QString description, QDate dateDebut, QDate dateFin, Task::Statut statut, Task::Priorite priorite) {
     QSqlQuery query;
     query.prepare("INSERT INTO taches (id, titre, description, date_debut, date_fin, statut, priorite) VALUES (:id, :titre, :description, :date_debut, :date_fin, :statut, :priorite)");
-    query.bindValue(":id", id);
+    query.bindValue(":id", identifiant(id));
     query.bindValue(":titre", titre);
     query.bindValue(":description", description);
     query.bindValue(":date_debut", dateDebut);

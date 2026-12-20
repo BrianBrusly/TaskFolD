@@ -37,16 +37,9 @@ MonGESTIONNAIREapp::MonGESTIONNAIREapp(QWidget *parent) :
     setWindowTitle("TAskFolD"); // Définir le titre de la fenêtre
     setupUI(); // Appel de la méthode pour configurer l'interface utilisateur
 
-    // Vérifier si un utilisateur est resté connecté lors de la fermeture de l'application
+    // Effacer les identifiants qu'une ancienne version aurait laissés en clair
     QSettings settings("MyCompany", "TAskFolD");
-    if (settings.contains("user/email")) {
-        QString email = settings.value("user/email").toString();
-        QString motDePasse = settings.value("user/motDePasse").toString();
-        if (User::connecterUtilisateur(email, motDePasse)) {
-            afficherMessage("Reconnexion réussie");
-            ajouterOngletsApresConnexion(); // Ajoute les onglets après une reconnexion réussie
-        }
-    }
+    settings.remove("user/motDePasse");
 }
 
 MonGESTIONNAIREapp::~MonGESTIONNAIREapp() {}
@@ -173,10 +166,9 @@ void MonGESTIONNAIREapp::seConnecter() {
     if (User::connecterUtilisateur(email, motDePasse)) {
         afficherMessage("Connexion réussie");
 
-        // Enregistrer les informations de connexion pour persistance
+        // Seul l'email est retenu, jamais le mot de passe
         QSettings settings("MyCompany", "TAskFolD");
         settings.setValue("user/email", email);
-        settings.setValue("user/motDePasse", motDePasse);
 
         ajouterOngletsApresConnexion(); // Ajouter les onglets après une connexion réussie
     } else {
@@ -202,6 +194,7 @@ void MonGESTIONNAIREapp::ajouterOngletsApresConnexion() {
         }
     }
 
+    actualiserListeTaches(); // Charger les tâches enregistrées
     tabWidget->setCurrentWidget(tabTaches); // Changer l'onglet courant à "Tâches" après la connexion
 }
 
@@ -469,13 +462,13 @@ void MonGESTIONNAIREapp::ouvrirFenetreMonCompte() {
     QString nom = User::utilisateurConnecte.getNom();
     QString prenom = User::utilisateurConnecte.getPrenom();
     QString email = User::utilisateurConnecte.getEmail();
-    QString motDePasse = User::utilisateurConnecte.getMotDePasse();
+    QString motDePasse;
 
     // Demande des nouvelles informations
     nom = QInputDialog::getText(this, "Modifier Informations", "Nom:", QLineEdit::Normal, nom);
     prenom = QInputDialog::getText(this, "Modifier Informations", "Prénom:", QLineEdit::Normal, prenom);
     email = QInputDialog::getText(this, "Modifier Informations", "Email:", QLineEdit::Normal, email);
-    motDePasse = QInputDialog::getText(this, "Modifier Informations", "Mot de passe:", QLineEdit::Password, motDePasse);
+    motDePasse = QInputDialog::getText(this, "Modifier Informations", "Nouveau mot de passe:", QLineEdit::Password);
 
     if (nom.isEmpty() || prenom.isEmpty() || email.isEmpty() || motDePasse.isEmpty()) {
         afficherErreur("Tous les champs doivent être remplis."); // Affichage d'un message d'erreur si les champs sont vides

@@ -3,6 +3,8 @@
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
 #include <QMutexLocker>
+#include <QPasswordDigestor>
+#include <QRandomGenerator>
 
 // Initialisation des variables statiques
 User User::utilisateurConnecte;
@@ -77,7 +79,7 @@ bool User::ajouterUtilisateur(QString nom, QString prenom, QString email, QStrin
         }
     }
     int newId = utilisateurs.size() + 1;
-    User newUser(newId, nom, prenom, email, motDePasse, role);
+    User newUser(newId, nom, prenom, email, hacherMotDePasse(motDePasse), role);
     utilisateurs.append(newUser);
     qDebug() << "Nouvel utilisateur ajouté:" << nom << prenom << email << (role == Admin ? "Administrateur" : "Utilisateur");
     return true;
@@ -87,7 +89,7 @@ bool User::ajouterUtilisateur(QString nom, QString prenom, QString email, QStrin
 bool User::connecterUtilisateur(QString email, QString motDePasse) {
     QMutexLocker locker(&mutex);
     for (const User& user : utilisateurs) {
-        if (user.getEmail() == email && user.getMotDePasse() == motDePasse) {
+        if (user.getEmail() == email && verifierMotDePasse(motDePasse, user.getMotDePasse())) {
             utilisateurConnecte = user;
             return true; // Connexion réussie
         }
@@ -103,7 +105,7 @@ bool User::modifierUtilisateur(int id, QString nom, QString prenom, QString emai
             user.setNom(nom);
             user.setPrenom(prenom);
             user.setEmail(email);
-            user.setMotDePasse(motDePasse);
+            user.setMotDePasse(hacherMotDePasse(motDePasse));
             return true;
         }
     }
@@ -153,8 +155,8 @@ bool User::deconnecterUtilisateur() {
 // Méthode pour changer le mot de passe de l'utilisateur
 bool User::changerMotDePasse(QString ancienMotDePasse, QString nouveauMotDePasse) {
     QMutexLocker locker(&mutex);
-    if (utilisateurConnecte.getMotDePasse() == ancienMotDePasse) {
-        utilisateurConnecte.setMotDePasse(nouveauMotDePasse);
+    if (verifierMotDePasse(ancienMotDePasse, utilisateurConnecte.getMotDePasse())) {
+        utilisateurConnecte.setMotDePasse(hacherMotDePasse(nouveauMotDePasse));
         return true;
     }
     return false;
@@ -194,6 +196,26 @@ bool User::supprimerDroit(int id) {
         }
     }
     return false;
+}
+
+// PBKDF2-SHA256, 100 000 itérations, sel aléatoire de 16 octets ; format « sel:empreinte » en hexadécimal
+static QByteArray deriver(const QString& motDePasse, const QByteArray& sel) {
+    return QPasswordDigestor::deriveKeyPbkdf2(QCryptographicHash::Sha256, motDePasse.toUtf8(), sel, 100000, 32);
+}
+
+QString User::hacherMotDePasse(const QString& motDePasse) {
+    QByteArray sel(16, Qt::Uninitialized);
+    QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(sel.data()), sel.size() / 4);
+    return QString::fromLatin1(sel.toHex() + ':' + deriver(motDePasse, sel).toHex());
+}
+
+bool User::verifierMotDePasse(const QString& motDePasse, const QString& empreinte) {
+    const QStringList parties = empreinte.split(':');
+    if (parties.size() != 2) {
+        return false;
+    }
+    const QByteArray sel = QByteArray::fromHex(parties[0].toLatin1());
+    return deriver(motDePasse, sel).toHex() == parties[1].toLatin1();
 }
 
 // Méthode statique pour valider une adresse email

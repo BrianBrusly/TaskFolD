@@ -10,6 +10,9 @@ typedef struct {
     int is_completed; // 0: not completed, 1: completed
 } Task;
 
+extern Task tasks[MAX_TASKS];
+extern int task_count;
+
 // Task-related functions
 void add_task(const char* name, int priority);
 void print_tasks();

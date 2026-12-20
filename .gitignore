@@ -1,0 +1,5 @@
+build/
+*.user
+*.db
+*.o
+prototype-c/main
